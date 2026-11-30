@@ -1,0 +1,35 @@
+name: pipeline_update
+
+permissions:
+  contents: write
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 17 * * *'
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out this repo with full history
+      uses: actions/checkout@v2
+      with:
+        fetch-depth: 0 
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.10'
+    - name: Install all necessary packages
+      run: pip install jupyter pandas requests
+    - name: Pull data
+      run: jupyter nbconvert --to notebook --execute "codes/pipeline.ipynb" --stdout --output pipeline-executed.ipynb
+    - name: Commit and push any changes
+      run: |
+        git config user.name "Automated"
+        git config user.email "actions@users.noreply.github.com"
+        git stash --include-untracked
+        git pull origin main --rebase
+        git stash pop
+        git add -A
+        timestamp=$(date -u)
+        git commit -m "Latest data: ${timestamp}" || exit 0
+        git push origin main

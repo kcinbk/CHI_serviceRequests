@@ -20,7 +20,7 @@ jobs:
     - name: Install all necessary packages
       run: pip install jupyter nbconvert requests
     - name: Scraping today's data
-      run: jupyter nbconvert --to notebook --execute "PIPELINE_CHI_serviceRequests.ipynb" --stdout
+      run: jupyter nbconvert --to notebook --execute "codes/PIPELINE_CHI_serviceRequests.ipynb" --stdout
     - name: Commit and push any changes
       run: |-
         git config user.name "Automated"
